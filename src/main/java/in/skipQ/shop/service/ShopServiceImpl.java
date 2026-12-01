@@ -33,6 +33,7 @@ public class ShopServiceImpl implements ShopService {
     private final ShopMapper shopMapper;
     private final in.skipQ.ads.service.FeaturedSlotService featuredSlotService;
     private final in.skipQ.review.repository.ReviewRepository reviewRepository;
+    private final in.skipQ.user.repository.UserRepository userRepository;
 
     private void applyRatingStats(UUID shopId, java.util.function.Consumer<Double> setAvg, java.util.function.Consumer<Long> setCount) {
         if (reviewRepository == null || shopId == null) return;
@@ -175,6 +176,12 @@ public class ShopServiceImpl implements ShopService {
     @Override
     @Transactional
     public ShopDetailDto createShop(CreateShopRequest request) {
+        return createShop(request, null);
+    }
+
+    @Override
+    @Transactional
+    public ShopDetailDto createShop(CreateShopRequest request, in.skipQ.user.model.User currentUser) {
         log.info("Creating new shop: {} in zone: {}", request.getName(), request.getZoneId());
 
         Zone zone = null;
@@ -202,6 +209,36 @@ public class ShopServiceImpl implements ShopService {
         if (shop.getVerified() == null) shop.setVerified(false);
         if (shop.getActive() == null) shop.setActive(true);
         if (shop.getStatus() == null) shop.setStatus(in.skipQ.shop.model.ShopStatus.OPEN);
+
+        String cleanPhone = null;
+        if (request.getPhone() != null && !request.getPhone().isBlank()) {
+            String digits = request.getPhone().replaceAll("\\D", "");
+            if (digits.length() >= 10) {
+                cleanPhone = digits.substring(digits.length() - 10);
+                shop.setPhone(cleanPhone);
+            }
+        }
+
+        if (currentUser != null && userRepository != null) {
+            in.skipQ.user.model.User managedOwner = userRepository.findById(currentUser.getId()).orElse(currentUser);
+            boolean ownerUpdated = false;
+            if (managedOwner.getRole() == in.skipQ.user.model.UserRole.CUSTOMER) {
+                managedOwner.setRole(in.skipQ.user.model.UserRole.SHOP_OWNER);
+                ownerUpdated = true;
+            }
+            if ((managedOwner.getPhone() == null || managedOwner.getPhone().isBlank())
+                    && cleanPhone != null
+                    && !userRepository.existsByPhone(cleanPhone)) {
+                managedOwner.setPhone(cleanPhone);
+                ownerUpdated = true;
+            }
+            if (ownerUpdated) {
+                managedOwner = userRepository.save(managedOwner);
+            }
+            shop.setOwner(managedOwner);
+        } else if (cleanPhone != null && userRepository != null) {
+            userRepository.findByPhone(cleanPhone).ifPresent(shop::setOwner);
+        }
 
         // Ensure unique slug if collision occurs
         if (shop.getSlug() == null || shop.getSlug().isBlank()) {

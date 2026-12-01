@@ -142,7 +142,7 @@ public class AuthServiceImpl implements AuthService {
         String email = request.getEmail().trim().toLowerCase();
         log.info("Google login request for email: {}", email);
 
-        User user = userRepository.findByEmail(email).orElse(null);
+        User user = userRepository.findFirstByEmailIgnoreCase(email).orElse(null);
         boolean isNewUser = false;
 
         // If not found by email, check if phone was provided and matches
@@ -255,7 +255,7 @@ public class AuthServiceImpl implements AuthService {
 
         User user = null;
         if (email != null) {
-            user = userRepository.findByEmail(email).orElse(null);
+            user = userRepository.findFirstByEmailIgnoreCase(email).orElse(null);
         }
         if (user == null && phone != null) {
             user = userRepository.findByPhone(phone).orElse(null);
@@ -405,7 +405,7 @@ public class AuthServiceImpl implements AuthService {
         }
 
         if (user == null && request.getEmail() != null && !request.getEmail().isBlank()) {
-            user = userRepository.findByEmail(request.getEmail().trim().toLowerCase()).orElse(null);
+            user = userRepository.findFirstByEmailIgnoreCase(request.getEmail().trim()).orElse(null);
         }
 
         if (user == null) {

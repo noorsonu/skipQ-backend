@@ -75,8 +75,10 @@ public class ShopController {
 
     @PostMapping
     @Operation(summary = "Register / Onboard a new shop", description = "Onboard a new shop into a zone and category (BRD M6 / Section 17)")
-    public ResponseEntity<ApiResponse<ShopDetailDto>> createShop(@Valid @RequestBody CreateShopRequest request) {
-        ShopDetailDto createdShop = shopService.createShop(request);
+    public ResponseEntity<ApiResponse<ShopDetailDto>> createShop(
+            @Valid @RequestBody CreateShopRequest request,
+            @org.springframework.security.core.annotation.AuthenticationPrincipal in.skipQ.user.model.User currentUser) {
+        ShopDetailDto createdShop = shopService.createShop(request, currentUser);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.ok(createdShop, "Shop registered successfully"));
     }

@@ -40,7 +40,12 @@ public class ShopDashboardServiceImpl implements ShopDashboardService {
     @Transactional(readOnly = true)
     public List<MerchantShopDashboardDto> getMyShops(User merchant) {
         log.info("Fetching merchant dashboard shops for user: {}", merchant.getId());
-        List<Shop> shops = shopRepository.findByOwnerId(merchant.getId());
+        Map<UUID, Shop> shopMap = new LinkedHashMap<>();
+        shopRepository.findByOwnerId(merchant.getId()).forEach(s -> shopMap.put(s.getId(), s));
+        if (merchant.getPhone() != null && !merchant.getPhone().isBlank()) {
+            shopRepository.findByPhoneContaining(merchant.getPhone()).forEach(s -> shopMap.putIfAbsent(s.getId(), s));
+        }
+        List<Shop> shops = new ArrayList<>(shopMap.values());
 
         List<MerchantShopDashboardDto> result = new ArrayList<>();
         for (Shop shop : shops) {

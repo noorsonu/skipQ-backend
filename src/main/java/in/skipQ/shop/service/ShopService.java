@@ -20,5 +20,7 @@ public interface ShopService {
 
     ShopDetailDto createShop(CreateShopRequest request);
 
+    ShopDetailDto createShop(CreateShopRequest request, in.skipQ.user.model.User owner);
+
     List<ShopSummaryDto> getShopsByPhone(String phone);
 }
