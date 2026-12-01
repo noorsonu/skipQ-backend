@@ -91,6 +91,9 @@ public class ShopDetailDto {
     @Schema(description = "JSON array of merchant-configured service rate card items (name, price, duration, active)")
     private String servicesJson;
 
+    @Schema(description = "JSON array of merchant-uploaded showcase & cover photos")
+    private String photosJson;
+
     @Schema(description = "Shop registration timestamp")
     private Instant createdAt;
 }

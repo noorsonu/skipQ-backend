@@ -53,5 +53,8 @@ public class CreateShopRequest {
 
     @Schema(description = "Optional JSON array of configured services with prices and duration")
     private String servicesJson;
+
+    @Schema(description = "Optional JSON array of shopkeeper uploaded photos")
+    private String photosJson;
 }
 

@@ -102,4 +102,25 @@ public class ShopController {
         ShopDetailDto updated = shopService.updateShopServices(shopId, servicesJson, currentUser);
         return ResponseEntity.ok(ApiResponse.ok(updated, "Shop rate card & service prices updated successfully"));
     }
+
+    @PutMapping("/{shopId}/photos")
+    @Operation(summary = "Save shopkeeper showcase & cover photos", description = "Persists the shopkeeper's uploaded photos so all customers see authentic store photos")
+    public ResponseEntity<ApiResponse<ShopDetailDto>> updateShopPhotos(
+            @PathVariable UUID shopId,
+            @RequestBody java.util.Map<String, Object> body,
+            @org.springframework.security.core.annotation.AuthenticationPrincipal in.skipQ.user.model.User currentUser) {
+        String photosJson = "[]";
+        Object raw = body != null ? body.get("photos") : null;
+        if (raw instanceof String str) {
+            photosJson = str;
+        } else if (raw != null) {
+            try {
+                photosJson = objectMapper.writeValueAsString(raw);
+            } catch (Exception e) {
+                throw new in.skipQ.common.exception.BadRequestException("Invalid photos payload format");
+            }
+        }
+        ShopDetailDto updated = shopService.updateShopPhotos(shopId, photosJson, currentUser);
+        return ResponseEntity.ok(ApiResponse.ok(updated, "Shop showcase photos updated successfully"));
+    }
 }

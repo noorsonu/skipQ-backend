@@ -76,5 +76,8 @@ public class ShopSummaryDto {
 
     @Schema(description = "JSON array of merchant-configured service rate card items")
     private String servicesJson;
+
+    @Schema(description = "JSON array of merchant-uploaded showcase & cover photos")
+    private String photosJson;
 }
 

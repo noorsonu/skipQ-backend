@@ -277,4 +277,20 @@ public class ShopServiceImpl implements ShopService {
         List<ShopHours> hours = shopHoursRepository.findByShopIdOrderByWeekdayAsc(saved.getId());
         return toPopulatedDetailDto(saved, hours);
     }
+
+    @Override
+    @Transactional
+    public ShopDetailDto updateShopPhotos(UUID shopId, String photosJson, in.skipQ.user.model.User currentUser) {
+        Shop shop = shopRepository.findByIdWithDetails(shopId)
+                .orElseThrow(() -> new ResourceNotFoundException("Shop", "id", shopId));
+        if (currentUser != null && shop.getOwner() != null
+                && !shop.getOwner().getId().equals(currentUser.getId())
+                && currentUser.getRole() != in.skipQ.user.model.UserRole.ADMIN) {
+            throw new in.skipQ.common.exception.ForbiddenException("You are not authorized to update photos for this shop.");
+        }
+        shop.setPhotosJson(photosJson);
+        Shop saved = shopRepository.save(shop);
+        List<ShopHours> hours = shopHoursRepository.findByShopIdOrderByWeekdayAsc(saved.getId());
+        return toPopulatedDetailDto(saved, hours);
+    }
 }

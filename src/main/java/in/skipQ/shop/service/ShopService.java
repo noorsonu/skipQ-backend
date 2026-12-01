@@ -25,4 +25,6 @@ public interface ShopService {
     List<ShopSummaryDto> getShopsByPhone(String phone);
 
     ShopDetailDto updateShopServices(UUID shopId, String servicesJson, in.skipQ.user.model.User currentUser);
+
+    ShopDetailDto updateShopPhotos(UUID shopId, String photosJson, in.skipQ.user.model.User currentUser);
 }
