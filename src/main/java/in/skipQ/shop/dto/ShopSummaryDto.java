@@ -73,5 +73,8 @@ public class ShopSummaryDto {
 
     @Schema(description = "Automatic ETA accuracy score (BRD FR-1107)", example = "87% accurate")
     private String etaAccuracy;
+
+    @Schema(description = "JSON array of merchant-configured service rate card items")
+    private String servicesJson;
 }
 

@@ -23,4 +23,6 @@ public interface ShopService {
     ShopDetailDto createShop(CreateShopRequest request, in.skipQ.user.model.User owner);
 
     List<ShopSummaryDto> getShopsByPhone(String phone);
+
+    ShopDetailDto updateShopServices(UUID shopId, String servicesJson, in.skipQ.user.model.User currentUser);
 }

@@ -34,6 +34,7 @@ public class ShopServiceImpl implements ShopService {
     private final in.skipQ.ads.service.FeaturedSlotService featuredSlotService;
     private final in.skipQ.review.repository.ReviewRepository reviewRepository;
     private final in.skipQ.user.repository.UserRepository userRepository;
+    private final com.fasterxml.jackson.databind.ObjectMapper objectMapper;
 
     private void applyRatingStats(UUID shopId, java.util.function.Consumer<Double> setAvg, java.util.function.Consumer<Long> setCount) {
         if (reviewRepository == null || shopId == null) return;
@@ -259,5 +260,21 @@ public class ShopServiceImpl implements ShopService {
         if (clean.length() > 10) clean = clean.substring(clean.length() - 10);
         List<Shop> shops = shopRepository.findByPhoneContaining(clean);
         return shops.stream().map(this::toPopulatedSummaryDto).toList();
+    }
+
+    @Override
+    @Transactional
+    public ShopDetailDto updateShopServices(UUID shopId, String servicesJson, in.skipQ.user.model.User currentUser) {
+        Shop shop = shopRepository.findByIdWithDetails(shopId)
+                .orElseThrow(() -> new ResourceNotFoundException("Shop", "id", shopId));
+        if (currentUser != null && shop.getOwner() != null
+                && !shop.getOwner().getId().equals(currentUser.getId())
+                && currentUser.getRole() != in.skipQ.user.model.UserRole.ADMIN) {
+            throw new in.skipQ.common.exception.ForbiddenException("You are not authorized to update services for this shop.");
+        }
+        shop.setServicesJson(servicesJson);
+        Shop saved = shopRepository.save(shop);
+        List<ShopHours> hours = shopHoursRepository.findByShopIdOrderByWeekdayAsc(saved.getId());
+        return toPopulatedDetailDto(saved, hours);
     }
 }

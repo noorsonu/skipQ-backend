@@ -24,38 +24,30 @@ import java.util.UUID;
 public class ShopController {
 
     private final ShopService shopService;
+    private final com.fasterxml.jackson.databind.ObjectMapper objectMapper;
 
     @GetMapping
-    @Operation(
-        summary = "Discover shops with geolocation, filters and search",
-        description = """
+    @Operation(summary = "Discover shops with geolocation, filters and search", description = """
             Returns active shops filtered by zone, category, open-only toggle, text search query, and GPS coordinates.
             Supports distance calculation (Haversine) and sorting by STATUS, DISTANCE, or CROWD (BRD FR-104, FR-105, Section 12).
-            """
-    )
+            """)
     public ResponseEntity<ApiResponse<List<ShopSummaryDto>>> discoverShops(
-            @Parameter(description = "Zone UUID (optional if lat/lng are provided)")
-            @RequestParam(required = false) UUID zoneId,
-            @Parameter(description = "Category UUID (optional)")
-            @RequestParam(required = false) UUID categoryId,
-            @Parameter(description = "Filter only open shops (default: false to view all, true for open-only)")
-            @RequestParam(required = false, defaultValue = "false") Boolean openOnly,
-            @Parameter(description = "Search query for shop name, address, or category name")
-            @RequestParam(required = false) String q,
-            @Parameter(description = "User latitude for distance calculation (optional)", example = "26.886000")
-            @RequestParam(required = false) Double lat,
-            @Parameter(description = "User longitude for distance calculation (optional)", example = "80.995000")
-            @RequestParam(required = false) Double lng,
-            @Parameter(description = "Filter radius in kilometers (optional, requires lat/lng)", example = "5.0")
-            @RequestParam(required = false) Double radiusKm,
-            @Parameter(description = "Sorting criteria: STATUS, DISTANCE, CROWD (default: STATUS)", example = "DISTANCE")
-            @RequestParam(required = false, defaultValue = "STATUS") String sortBy) {
+            @Parameter(description = "Zone UUID (optional if lat/lng are provided)") @RequestParam(required = false) UUID zoneId,
+            @Parameter(description = "Category UUID (optional)") @RequestParam(required = false) UUID categoryId,
+            @Parameter(description = "Filter only open shops (default: false to view all, true for open-only)") @RequestParam(required = false, defaultValue = "false") Boolean openOnly,
+            @Parameter(description = "Search query for shop name, address, or category name") @RequestParam(required = false) String q,
+            @Parameter(description = "User latitude for distance calculation (optional)", example = "26.886000") @RequestParam(required = false) Double lat,
+            @Parameter(description = "User longitude for distance calculation (optional)", example = "80.995000") @RequestParam(required = false) Double lng,
+            @Parameter(description = "Filter radius in kilometers (optional, requires lat/lng)", example = "5.0") @RequestParam(required = false) Double radiusKm,
+            @Parameter(description = "Sorting criteria: STATUS, DISTANCE, CROWD (default: STATUS)", example = "DISTANCE") @RequestParam(required = false, defaultValue = "STATUS") String sortBy) {
 
         if (zoneId == null && (lat == null || lng == null)) {
-            throw new in.skipQ.common.exception.BadRequestException("Either zoneId or both lat and lng must be provided for shop discovery");
+            throw new in.skipQ.common.exception.BadRequestException(
+                    "Either zoneId or both lat and lng must be provided for shop discovery");
         }
 
-        List<ShopSummaryDto> shops = shopService.discoverShops(zoneId, categoryId, openOnly, q, lat, lng, radiusKm, sortBy);
+        List<ShopSummaryDto> shops = shopService.discoverShops(zoneId, categoryId, openOnly, q, lat, lng, radiusKm,
+                sortBy);
         return ResponseEntity.ok(ApiResponse.ok(shops, "Shops fetched successfully"));
     }
 
@@ -88,5 +80,26 @@ public class ShopController {
     public ResponseEntity<ApiResponse<List<ShopSummaryDto>>> getShopsByPhone(@PathVariable String phone) {
         List<ShopSummaryDto> shops = shopService.getShopsByPhone(phone);
         return ResponseEntity.ok(ApiResponse.ok(shops, "Shops fetched for phone successfully"));
+    }
+
+    @PutMapping("/{shopId}/services")
+    @Operation(summary = "Save merchant rate card & service prices", description = "Persists the shopkeeper's active service menu, prices, and durations so all customer devices see live prices")
+    public ResponseEntity<ApiResponse<ShopDetailDto>> updateShopServices(
+            @PathVariable UUID shopId,
+            @RequestBody java.util.Map<String, Object> body,
+            @org.springframework.security.core.annotation.AuthenticationPrincipal in.skipQ.user.model.User currentUser) {
+        String servicesJson = "[]";
+        Object raw = body != null ? body.get("services") : null;
+        if (raw instanceof String str) {
+            servicesJson = str;
+        } else if (raw != null) {
+            try {
+                servicesJson = objectMapper.writeValueAsString(raw);
+            } catch (Exception e) {
+                throw new in.skipQ.common.exception.BadRequestException("Invalid services payload format");
+            }
+        }
+        ShopDetailDto updated = shopService.updateShopServices(shopId, servicesJson, currentUser);
+        return ResponseEntity.ok(ApiResponse.ok(updated, "Shop rate card & service prices updated successfully"));
     }
 }

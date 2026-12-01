@@ -34,6 +34,7 @@ public interface ShopMapper {
     @Mapping(target = "averageRating", ignore = true)
     @Mapping(target = "reviewCount", ignore = true)
     @Mapping(target = "etaAccuracy", ignore = true)
+    @Mapping(target = "servicesJson", source = "servicesJson")
     ShopSummaryDto toSummaryDto(Shop shop);
 
     @Mapping(target = "id", source = "shop.id")
@@ -60,6 +61,7 @@ public interface ShopMapper {
     @Mapping(target = "averageRating", ignore = true)
     @Mapping(target = "reviewCount", ignore = true)
     @Mapping(target = "etaAccuracy", ignore = true)
+    @Mapping(target = "servicesJson", source = "shop.servicesJson")
     @Mapping(target = "createdAt", source = "shop.createdAt")
     ShopDetailDto toDetailDto(Shop shop, List<ShopHours> hours);
 
@@ -81,6 +83,7 @@ public interface ShopMapper {
     @Mapping(target = "verified", constant = "false")
     @Mapping(target = "active", constant = "true")
     @Mapping(target = "owner", ignore = true)
+    @Mapping(target = "servicesJson", source = "request.servicesJson")
     @Mapping(target = "zone", source = "zone")
     @Mapping(target = "category", source = "category")
     @Mapping(target = "lastStatusUpdateAt", expression = "java(java.time.Instant.now())")

@@ -88,6 +88,9 @@ public class ShopDetailDto {
     @Schema(description = "Automatic ETA accuracy score (BRD FR-1107)", example = "87% accurate")
     private String etaAccuracy;
 
+    @Schema(description = "JSON array of merchant-configured service rate card items (name, price, duration, active)")
+    private String servicesJson;
+
     @Schema(description = "Shop registration timestamp")
     private Instant createdAt;
 }

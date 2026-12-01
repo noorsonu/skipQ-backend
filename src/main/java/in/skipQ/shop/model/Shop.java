@@ -84,6 +84,9 @@ public class Shop {
     @Builder.Default
     private Integer tokenCap = 100;
 
+    @Column(name = "services_json", columnDefinition = "TEXT")
+    private String servicesJson;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;

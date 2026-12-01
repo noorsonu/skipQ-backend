@@ -112,6 +112,7 @@ public class SecurityConfig {
                                                 .permitAll()
                                                 .requestMatchers(HttpMethod.GET, "/api/shops/**").permitAll()
                                                 .requestMatchers(HttpMethod.POST, "/api/shops").permitAll()
+                                                .requestMatchers(HttpMethod.PUT, "/api/shops/*/services").permitAll()
                                                 .requestMatchers(HttpMethod.POST, "/api/shops/*/queue/tokens/join").permitAll()
                                                 .requestMatchers(HttpMethod.POST, "/api/shops/*/queue/**").permitAll()
                                                 .requestMatchers(HttpMethod.POST, "/api/shops/*/tokens").permitAll()

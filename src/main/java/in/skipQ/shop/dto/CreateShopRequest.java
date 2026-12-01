@@ -50,5 +50,8 @@ public class CreateShopRequest {
     @Schema(description = "Max daily token cap (default 100)", example = "100")
     @Builder.Default
     private Integer tokenCap = 100;
+
+    @Schema(description = "Optional JSON array of configured services with prices and duration")
+    private String servicesJson;
 }
 
