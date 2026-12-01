@@ -215,7 +215,7 @@ public class ReviewServiceImpl implements ReviewService {
                 .toList();
 
         if (completedTokens.isEmpty()) {
-            return "87% accurate"; // Default cold-start baseline (BRD FR-1107)
+            return "New";
         }
 
         long accurateCount = completedTokens.stream().filter(t -> {
@@ -226,7 +226,7 @@ public class ReviewServiceImpl implements ReviewService {
         }).count();
 
         int percentage = (int) Math.round(((double) accurateCount / completedTokens.size()) * 100);
-        percentage = Math.max(70, Math.min(98, percentage));
+        percentage = Math.max(0, Math.min(100, percentage));
         return percentage + "% accurate";
     }
 

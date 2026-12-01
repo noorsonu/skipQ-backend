@@ -118,7 +118,7 @@ public class AnalyticsServiceImpl implements AnalyticsService {
         }
 
         // Peak hour calculation
-        String peakHour = "11:00 AM - 12:00 PM";
+        String peakHour = "No Data Yet";
         if (!tokens.isEmpty()) {
             Map<Integer, Long> hourCounts = tokens.stream()
                     .map(t -> LocalDateTime.ofInstant(t.getJoinedAt(), ZoneId.systemDefault()).getHour())
@@ -244,6 +244,10 @@ public class AnalyticsServiceImpl implements AnalyticsService {
                         .filter(t -> t.getStatus() == TokenStatus.COMPLETED).count())
                 .sum();
 
+        double compliancePct = tokensIssued > 0
+                ? Math.round((tokensServed * 100.0 / tokensIssued) * 10.0) / 10.0
+                : 0.0;
+
         return AdminZoneReportDto.builder()
                 .zoneId(zone.getId())
                 .zoneName(zone.getName())
@@ -251,8 +255,8 @@ public class AnalyticsServiceImpl implements AnalyticsService {
                 .liveOpenShops(openShops)
                 .totalTokensIssued(tokensIssued)
                 .totalTokensServed(tokensServed)
-                .overallCompliancePct(85.0)
-                .activeSubscribers(totalShops) // Pilot all shops seeded with Free Pro
+                .overallCompliancePct(compliancePct)
+                .activeSubscribers(totalShops)
                 .build();
     }
 

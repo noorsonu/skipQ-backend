@@ -32,6 +32,31 @@ public class ShopServiceImpl implements ShopService {
     private final CategoryRepository categoryRepository;
     private final ShopMapper shopMapper;
     private final in.skipQ.ads.service.FeaturedSlotService featuredSlotService;
+    private final in.skipQ.review.repository.ReviewRepository reviewRepository;
+
+    private void applyRatingStats(UUID shopId, java.util.function.Consumer<Double> setAvg, java.util.function.Consumer<Long> setCount) {
+        if (reviewRepository == null || shopId == null) return;
+        long count = reviewRepository.countActiveReviewsByShopId(shopId);
+        Double avg = count > 0 ? reviewRepository.getAverageStarsByShopId(shopId) : null;
+        setCount.accept(count);
+        if (count > 0 && avg != null) {
+            setAvg.accept(Math.min(5.0, Math.max(1.0, Math.round(avg * 10.0) / 10.0)));
+        } else {
+            setAvg.accept(0.0);
+        }
+    }
+
+    private ShopSummaryDto toPopulatedSummaryDto(Shop shop) {
+        ShopSummaryDto dto = shopMapper.toSummaryDto(shop);
+        applyRatingStats(shop.getId(), dto::setAverageRating, dto::setReviewCount);
+        return dto;
+    }
+
+    private ShopDetailDto toPopulatedDetailDto(Shop shop, List<ShopHours> hours) {
+        ShopDetailDto dto = shopMapper.toDetailDto(shop, hours);
+        applyRatingStats(shop.getId(), dto::setAverageRating, dto::setReviewCount);
+        return dto;
+    }
 
     @Override
     @Transactional(readOnly = true)
@@ -54,7 +79,7 @@ public class ShopServiceImpl implements ShopService {
 
         List<ShopSummaryDto> dtos = shops.stream()
                 .map(shop -> {
-                    ShopSummaryDto dto = shopMapper.toSummaryDto(shop);
+                    ShopSummaryDto dto = toPopulatedSummaryDto(shop);
                     dto.setFeatured(featuredShopIds.contains(shop.getId()));
                     if (lat != null && lng != null && shop.getLat() != null && shop.getLng() != null) {
                         double dist = calculateHaversineKm(lat, lng, shop.getLat().doubleValue(), shop.getLng().doubleValue());
@@ -134,7 +159,7 @@ public class ShopServiceImpl implements ShopService {
         Shop shop = shopRepository.findByIdWithDetails(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Shop", "id", id));
         List<ShopHours> hours = shopHoursRepository.findByShopIdOrderByWeekdayAsc(shop.getId());
-        return shopMapper.toDetailDto(shop, hours);
+        return toPopulatedDetailDto(shop, hours);
     }
 
     @Override
@@ -144,7 +169,7 @@ public class ShopServiceImpl implements ShopService {
         Shop shop = shopRepository.findBySlugWithDetails(slug.trim().toLowerCase())
                 .orElseThrow(() -> new ResourceNotFoundException("Shop", "slug", slug));
         List<ShopHours> hours = shopHoursRepository.findByShopIdOrderByWeekdayAsc(shop.getId());
-        return shopMapper.toDetailDto(shop, hours);
+        return toPopulatedDetailDto(shop, hours);
     }
 
     @Override
@@ -187,7 +212,7 @@ public class ShopServiceImpl implements ShopService {
 
         Shop savedShop = shopRepository.save(shop);
         log.info("Shop registered successfully with id: {}", savedShop.getId());
-        return shopMapper.toDetailDto(savedShop, List.of());
+        return toPopulatedDetailDto(savedShop, List.of());
     }
 
     @Override
@@ -196,6 +221,6 @@ public class ShopServiceImpl implements ShopService {
         String clean = phone.replaceAll("\\D", "");
         if (clean.length() > 10) clean = clean.substring(clean.length() - 10);
         List<Shop> shops = shopRepository.findByPhoneContaining(clean);
-        return shops.stream().map(shopMapper::toSummaryDto).toList();
+        return shops.stream().map(this::toPopulatedSummaryDto).toList();
     }
 }
