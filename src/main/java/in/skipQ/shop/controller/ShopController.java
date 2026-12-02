@@ -4,6 +4,7 @@ import in.skipQ.common.dto.ApiResponse;
 import in.skipQ.shop.dto.CreateShopRequest;
 import in.skipQ.shop.dto.ShopDetailDto;
 import in.skipQ.shop.dto.ShopSummaryDto;
+import in.skipQ.shop.dto.UpdateShopRequest;
 import in.skipQ.shop.service.ShopService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -122,5 +123,15 @@ public class ShopController {
         }
         ShopDetailDto updated = shopService.updateShopPhotos(shopId, photosJson, currentUser);
         return ResponseEntity.ok(ApiResponse.ok(updated, "Shop showcase photos updated successfully"));
+    }
+
+    @PutMapping("/{shopId}")
+    @Operation(summary = "Update shop profile, address and GPS coordinates", description = "Persists updated shop name, full address, latitude/longitude, phone, and token cap in PostgreSQL")
+    public ResponseEntity<ApiResponse<ShopDetailDto>> updateShop(
+            @PathVariable UUID shopId,
+            @Valid @RequestBody UpdateShopRequest request,
+            @org.springframework.security.core.annotation.AuthenticationPrincipal in.skipQ.user.model.User currentUser) {
+        ShopDetailDto updated = shopService.updateShop(shopId, request, currentUser);
+        return ResponseEntity.ok(ApiResponse.ok(updated, "Shop details updated successfully"));
     }
 }

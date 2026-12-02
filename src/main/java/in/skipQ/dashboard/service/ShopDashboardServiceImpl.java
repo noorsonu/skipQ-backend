@@ -149,11 +149,12 @@ public class ShopDashboardServiceImpl implements ShopDashboardService {
             }
         }
 
-        double avgWaitTime = waitTimes.isEmpty() ? 0.0 :
-                Math.round(waitTimes.stream().mapToDouble(Double::doubleValue).average().orElse(0.0) * 10.0) / 10.0;
+        double avgWaitTime = waitTimes.isEmpty() ? 0.0
+                : Math.round(waitTimes.stream().mapToDouble(Double::doubleValue).average().orElse(0.0) * 10.0) / 10.0;
 
-        double avgServiceTime = serviceTimes.isEmpty() ? 0.0 :
-                Math.round(serviceTimes.stream().mapToDouble(Double::doubleValue).average().orElse(0.0) * 10.0) / 10.0;
+        double avgServiceTime = serviceTimes.isEmpty() ? 0.0
+                : Math.round(serviceTimes.stream().mapToDouble(Double::doubleValue).average().orElse(0.0) * 10.0)
+                        / 10.0;
 
         // Peak hour determination
         String peakHour = "N/A";
@@ -208,7 +209,8 @@ public class ShopDashboardServiceImpl implements ShopDashboardService {
 
         // If still open at end of range
         if (lastOpenTime != null) {
-            activeSeconds += Duration.between(lastOpenTime, Instant.now().isBefore(endOfDay) ? Instant.now() : endOfDay).toSeconds();
+            activeSeconds += Duration.between(lastOpenTime, Instant.now().isBefore(endOfDay) ? Instant.now() : endOfDay)
+                    .toSeconds();
         }
 
         return Math.round((activeSeconds / 3600.0) * 10.0) / 10.0;
@@ -228,7 +230,8 @@ public class ShopDashboardServiceImpl implements ShopDashboardService {
     }
 
     private String getCrowdLabel(Integer level) {
-        if (level == null) return "Empty (< 5 min wait)";
+        if (level == null)
+            return "Empty (< 5 min wait)";
         return switch (level) {
             case 2 -> "Moderate (5–15 min wait)";
             case 3 -> "Crowded (15–35 min wait)";
@@ -237,4 +240,3 @@ public class ShopDashboardServiceImpl implements ShopDashboardService {
         };
     }
 }
-

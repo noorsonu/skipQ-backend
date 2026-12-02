@@ -3,6 +3,7 @@ package in.skipQ.shop.service;
 import in.skipQ.shop.dto.CreateShopRequest;
 import in.skipQ.shop.dto.ShopDetailDto;
 import in.skipQ.shop.dto.ShopSummaryDto;
+import in.skipQ.shop.dto.UpdateShopRequest;
 
 import java.util.List;
 import java.util.UUID;
@@ -27,4 +28,6 @@ public interface ShopService {
     ShopDetailDto updateShopServices(UUID shopId, String servicesJson, in.skipQ.user.model.User currentUser);
 
     ShopDetailDto updateShopPhotos(UUID shopId, String photosJson, in.skipQ.user.model.User currentUser);
+
+    ShopDetailDto updateShop(UUID shopId, UpdateShopRequest request, in.skipQ.user.model.User currentUser);
 }
