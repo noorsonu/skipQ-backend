@@ -786,17 +786,23 @@ public class QueueServiceImpl implements QueueService {
                 .orElse(null);
 
         if (session == null) {
+            SessionStatus fallbackSessionStatus = switch (shop.getStatus()) {
+                case CLOSED -> SessionStatus.CLOSED;
+                case PAUSED -> SessionStatus.PAUSED;
+                case OPEN, BUSY -> SessionStatus.ACTIVE;
+            };
+            boolean fallbackAccepting = shop.getStatus() == ShopStatus.OPEN || shop.getStatus() == ShopStatus.BUSY;
             return QueueStatusResponseDto.builder()
                     .shopId(shop.getId())
                     .shopName(shop.getName())
                     .sessionId(null)
-                    .sessionStatus(SessionStatus.CLOSED)
+                    .sessionStatus(fallbackSessionStatus)
                     .currentServingTokenNumber(0)
                     .currentServingDisplayToken(null)
                     .totalTokensIssued(0)
                     .waitingCount(0)
                     .estimatedWaitMin(0)
-                    .acceptingTokens(false)
+                    .acceptingTokens(fallbackAccepting)
                     .build();
         }
 

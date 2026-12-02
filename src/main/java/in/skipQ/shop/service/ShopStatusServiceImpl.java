@@ -104,6 +104,32 @@ public class ShopStatusServiceImpl implements ShopStatusService {
                         log.info("Closed active queue session {} for shop {} and cancelled {} pending tokens",
                                 session.getId(), shopId, pendingTokens.size());
                     });
+        } else if (toStatus == ShopStatus.PAUSED) {
+            queueSessionRepository.findByShopIdAndStatusIn(shopId, List.of(SessionStatus.ACTIVE))
+                    .ifPresent(session -> {
+                        session.setStatus(SessionStatus.PAUSED);
+                        session.setPauseReason(request.getNote() != null ? request.getNote() : "On break");
+                        queueSessionRepository.save(session);
+                    });
+        } else if (toStatus == ShopStatus.OPEN || toStatus == ShopStatus.BUSY) {
+            QueueSession existing = queueSessionRepository
+                    .findByShopIdAndStatusIn(shopId, List.of(SessionStatus.ACTIVE, SessionStatus.PAUSED))
+                    .orElse(null);
+            if (existing != null && existing.getStatus() == SessionStatus.PAUSED) {
+                existing.setStatus(SessionStatus.ACTIVE);
+                existing.setPausedUntil(null);
+                existing.setPauseReason(null);
+                queueSessionRepository.save(existing);
+            } else if (existing == null) {
+                queueSessionRepository.save(QueueSession.builder()
+                        .shop(updatedShop)
+                        .sessionDate(java.time.LocalDate.now())
+                        .status(SessionStatus.ACTIVE)
+                        .currentTokenNumber(0)
+                        .totalTokensIssued(0)
+                        .openedAt(Instant.now())
+                        .build());
+            }
         }
 
         log.info("Shop {} status updated: {} -> {} (Crowd: {})", shopId, fromStatus, toStatus, request.getCrowdLevel());
