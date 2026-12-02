@@ -40,6 +40,9 @@ public class ShopSummaryDto {
     @Schema(description = "Human-readable crowd label", example = "Light (5–15 min wait)")
     private String crowdLabel;
 
+    @Schema(description = "Full shop address", example = "Sector 14, Gurugram, Haryana 122001")
+    private String address;
+
     @Schema(description = "Latitude", example = "26.886100")
     private BigDecimal lat;
 
