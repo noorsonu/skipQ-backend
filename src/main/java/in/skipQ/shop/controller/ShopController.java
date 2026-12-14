@@ -125,6 +125,36 @@ public class ShopController {
         return ResponseEntity.ok(ApiResponse.ok(updated, "Shop showcase photos updated successfully"));
     }
 
+    @PutMapping("/{shopId}/stations")
+    @Operation(summary = "Save shop counters/chairs, staff phones, PINs, and attendance", description = "Persists chair stations JSON for multi-device staff login and live status.")
+    public ResponseEntity<ApiResponse<ShopDetailDto>> updateShopStations(
+            @PathVariable UUID shopId,
+            @RequestBody java.util.Map<String, Object> body) {
+        String stationsJson = "[]";
+        Object raw = body != null ? body.get("stations") : null;
+        if (raw instanceof String str) {
+            stationsJson = str;
+        } else if (raw != null) {
+            try {
+                stationsJson = objectMapper.writeValueAsString(raw);
+            } catch (Exception e) {
+                throw new in.skipQ.common.exception.BadRequestException("Invalid stations payload format");
+            }
+        }
+        ShopDetailDto updated = shopService.updateShopStations(shopId, stationsJson);
+        return ResponseEntity.ok(ApiResponse.ok(updated, "Shop stations updated successfully"));
+    }
+
+    @PostMapping("/staff-login")
+    @Operation(summary = "Staff / Chair self-login by mobile number and 4-digit PIN")
+    public ResponseEntity<ApiResponse<java.util.Map<String, Object>>> staffChairLogin(
+            @RequestBody java.util.Map<String, String> body) {
+        String phone = body != null ? body.get("phone") : "";
+        String pin = body != null ? body.get("pin") : "";
+        java.util.Map<String, Object> result = shopService.staffChairLogin(phone, pin);
+        return ResponseEntity.ok(ApiResponse.ok(result, "Staff login successful"));
+    }
+
     @PutMapping("/{shopId}")
     @Operation(summary = "Update shop profile, address and GPS coordinates", description = "Persists updated shop name, full address, latitude/longitude, phone, and token cap in PostgreSQL")
     public ResponseEntity<ApiResponse<ShopDetailDto>> updateShop(

@@ -94,6 +94,9 @@ public class ShopDetailDto {
     @Schema(description = "JSON array of merchant-uploaded showcase & cover photos")
     private String photosJson;
 
+    @Schema(description = "JSON array of counter stations, staff phones, PINs, and attendance status")
+    private String stationsJson;
+
     @Schema(description = "Shop registration timestamp")
     private Instant createdAt;
 }

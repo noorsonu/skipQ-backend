@@ -29,5 +29,9 @@ public interface ShopService {
 
     ShopDetailDto updateShopPhotos(UUID shopId, String photosJson, in.skipQ.user.model.User currentUser);
 
+    ShopDetailDto updateShopStations(UUID shopId, String stationsJson);
+
+    java.util.Map<String, Object> staffChairLogin(String phone, String pin);
+
     ShopDetailDto updateShop(UUID shopId, UpdateShopRequest request, in.skipQ.user.model.User currentUser);
 }

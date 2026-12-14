@@ -90,6 +90,9 @@ public class Shop {
     @Column(name = "photos_json", columnDefinition = "TEXT")
     private String photosJson;
 
+    @Column(name = "stations_json", columnDefinition = "TEXT")
+    private String stationsJson;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;

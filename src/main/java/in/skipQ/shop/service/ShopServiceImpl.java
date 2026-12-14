@@ -296,6 +296,59 @@ public class ShopServiceImpl implements ShopService {
 
     @Override
     @Transactional
+    public ShopDetailDto updateShopStations(UUID shopId, String stationsJson) {
+        Shop shop = shopRepository.findByIdWithDetails(shopId)
+                .orElseThrow(() -> new ResourceNotFoundException("Shop", "id", shopId));
+        shop.setStationsJson(stationsJson);
+        Shop saved = shopRepository.save(shop);
+        List<ShopHours> hours = shopHoursRepository.findByShopIdOrderByWeekdayAsc(saved.getId());
+        return toPopulatedDetailDto(saved, hours);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public java.util.Map<String, Object> staffChairLogin(String phone, String pin) {
+        String cleanPhone = phone != null ? phone.replaceAll("\\D", "") : "";
+        if (cleanPhone.length() >= 10) {
+            cleanPhone = cleanPhone.substring(cleanPhone.length() - 10);
+        }
+        String cleanPin = pin != null ? pin.trim() : "";
+        if (cleanPhone.length() != 10 || cleanPin.isEmpty()) {
+            throw new in.skipQ.common.exception.BadRequestException("Please enter a valid 10-digit mobile number and 4-digit PIN.");
+        }
+
+        com.fasterxml.jackson.databind.ObjectMapper mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        for (Shop shop : shopRepository.findAll()) {
+            String raw = shop.getStationsJson();
+            if (raw == null || raw.isBlank()) continue;
+            try {
+                java.util.List<java.util.Map<String, Object>> list = mapper.readValue(
+                        raw,
+                        new com.fasterxml.jackson.core.type.TypeReference<java.util.List<java.util.Map<String, Object>>>() {}
+                );
+                for (int i = 0; i < list.size(); i++) {
+                    java.util.Map<String, Object> st = list.get(i);
+                    Object activeObj = st.get("active");
+                    if (activeObj instanceof Boolean && !((Boolean) activeObj)) continue;
+                    String stPhone = st.get("staffPhone") != null ? String.valueOf(st.get("staffPhone")).replaceAll("\\D", "") : "";
+                    if (stPhone.length() >= 10) stPhone = stPhone.substring(stPhone.length() - 10);
+                    String stPin = st.get("pin") != null ? String.valueOf(st.get("pin")).trim() : String.valueOf(1001 + i);
+                    if (cleanPhone.equals(stPhone) && cleanPin.equals(stPin)) {
+                        List<ShopHours> hours = shopHoursRepository.findByShopIdOrderByWeekdayAsc(shop.getId());
+                        ShopDetailDto dto = toPopulatedDetailDto(shop, hours);
+                        java.util.Map<String, Object> resp = new java.util.HashMap<>();
+                        resp.put("shop", dto);
+                        resp.put("chair", st);
+                        return resp;
+                    }
+                }
+            } catch (Exception ignored) { }
+        }
+        throw new in.skipQ.common.exception.UnauthorizedException("Invalid staff mobile number or 4-digit PIN.");
+    }
+
+    @Override
+    @Transactional
     public ShopDetailDto updateShop(UUID shopId, in.skipQ.shop.dto.UpdateShopRequest request, in.skipQ.user.model.User currentUser) {
         Shop shop = shopRepository.findByIdWithDetails(shopId)
                 .orElseThrow(() -> new ResourceNotFoundException("Shop", "id", shopId));
