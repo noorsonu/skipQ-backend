@@ -24,8 +24,8 @@ public class JoinQueueRequest {
     private String source = "APP";
 
     @jakarta.validation.constraints.Min(value = 1, message = "Group size must be at least 1")
-    @jakarta.validation.constraints.Max(value = 10, message = "Group size cannot exceed 10 per booking")
-    @Schema(description = "Number of persons in group (1 to 10)", example = "3")
+    @jakarta.validation.constraints.Max(value = 500, message = "Group size cannot exceed 500 per booking")
+    @Schema(description = "Number of persons in group (1 to 500, bounded by shop tokenCap)", example = "3")
     @Builder.Default
     private Integer groupSize = 1;
 
