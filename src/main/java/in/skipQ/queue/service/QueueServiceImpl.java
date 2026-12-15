@@ -62,15 +62,8 @@ public class QueueServiceImpl implements QueueService {
             throw new BadRequestException("Queue is temporarily PAUSED by merchant. Please check back shortly.");
         }
 
-        // Allow customers to book additional tokens for companions, friends or parallel queues up to limit
-        int maxTokens = platformConfigService.getIntConfig("max_active_tokens_user", 10);
-        long activeUserTokens = tokenRepository.countByUserIdAndStatusIn(
-                currentUser.getId(),
-                List.of(TokenStatus.WAITING, TokenStatus.CALLED, TokenStatus.SERVING)
-        );
-        if (activeUserTokens >= maxTokens) {
-            throw new BadRequestException("You have reached the maximum active tokens limit (" + maxTokens + ").");
-        }
+        // Customers can book as many active tokens as needed across shops or companions
+        // (Daily shop tokenCap below still guards overall session capacity)
 
         // Get or Auto-create today's active session
         QueueSession session = queueSessionRepository
