@@ -185,6 +185,30 @@ public class ShopServiceImpl implements ShopService {
     public ShopDetailDto createShop(CreateShopRequest request, in.skipQ.user.model.User currentUser) {
         log.info("Creating new shop: {} in zone: {}", request.getName(), request.getZoneId());
 
+        String cleanPhone = null;
+        if (request.getPhone() != null && !request.getPhone().isBlank()) {
+            String digits = request.getPhone().replaceAll("\\D", "");
+            if (digits.length() >= 10) {
+                cleanPhone = digits.substring(digits.length() - 10);
+            }
+        }
+
+        // Prevent duplicate shops with the same mobile number
+        if (cleanPhone != null && !shopRepository.findByPhoneContaining(cleanPhone).isEmpty()) {
+            throw new in.skipQ.common.exception.DuplicateResourceException(
+                    "A shop is already registered with mobile number +91 " + cleanPhone + ". Please sign in to your existing shop.");
+        }
+        // Prevent duplicate shop with same name for the same owner (e.g. double-submit)
+        if (currentUser != null && request.getName() != null) {
+            String reqName = request.getName().trim();
+            boolean sameOwnerDuplicate = shopRepository.findByOwnerId(currentUser.getId()).stream()
+                    .anyMatch(s -> s.getName() != null && s.getName().trim().equalsIgnoreCase(reqName));
+            if (sameOwnerDuplicate) {
+                throw new in.skipQ.common.exception.DuplicateResourceException(
+                        "Shop '" + reqName + "' is already registered on your account.");
+            }
+        }
+
         Zone zone = null;
         if (request.getZoneId() != null) {
             zone = zoneRepository.findById(request.getZoneId()).orElse(null);
@@ -211,13 +235,8 @@ public class ShopServiceImpl implements ShopService {
         if (shop.getActive() == null) shop.setActive(true);
         if (shop.getStatus() == null) shop.setStatus(in.skipQ.shop.model.ShopStatus.OPEN);
 
-        String cleanPhone = null;
-        if (request.getPhone() != null && !request.getPhone().isBlank()) {
-            String digits = request.getPhone().replaceAll("\\D", "");
-            if (digits.length() >= 10) {
-                cleanPhone = digits.substring(digits.length() - 10);
-                shop.setPhone(cleanPhone);
-            }
+        if (cleanPhone != null) {
+            shop.setPhone(cleanPhone);
         }
 
         if (currentUser != null && userRepository != null) {
